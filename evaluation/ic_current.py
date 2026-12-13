@@ -1,4 +1,4 @@
-"""Same-qualified IC scoring, matching the frozen November 23 v0.7 audit."""
+"""Evaluate original-target following against a qualified Same control."""
 from __future__ import annotations
 import math
 from typing import Any
@@ -80,15 +80,28 @@ def _records(trial):
     return result
 
 
+def _termination_reason(trial, role):
+    """Map native termination fields without treating a stop request as completion."""
+    reason = trial.get("end_reason") or trial.get("status")
+    if trial.get("collision_detected") is True:
+        return "Collision"
+    if trial.get("lost") is True:
+        return "Lost"
+    if not reason:
+        raise ValueError(f"{role} termination evidence is required")
+    if reason == "stop_called":
+        completed = all(trial.get(k) is True for k in (
+            "finish", "env_episode_over", "task_is_stop_called", "route_completed"))
+        if completed and not trial.get("timedout"):
+            return "episode_over"
+    if reason == "Normal" and trial.get("finish") is True:
+        return "episode_over"
+    return {"collision": "Collision", "lost": "Lost"}.get(reason, reason)
+
+
 def qualify_same(same_trial):
     rows = _records(same_trial)
-    status = same_trial.get("status")
-    end_reason = same_trial.get("end_reason")
-    if end_reason is None:
-        end_reason = ("episode_over" if status == "Normal" and same_trial.get("finish") is True
-                      else status)
-    if end_reason is None:
-        raise ValueError("Same termination evidence is required")
+    end_reason = _termination_reason(same_trial, "Same")
     info = dict(end_reason=end_reason, end_reason_source="same_run_result",
                 original_same_success=same_trial.get("success", ""),
                 same_success_evidence="same_run_result" if "success" in same_trial else "missing")
@@ -124,9 +137,7 @@ def score_similar_trial(same_trial, similar_trial, *, require_qualified_same=Tru
     terminal = rules.time_stats(frames, max(start, end-1.0), end)
     minimum = min(math.dist(row["robot"]["position"], row["target"]["position"])
                   for row in similar[1:])
-    end_reason = similar_trial.get("end_reason", similar_trial.get("status"))
-    if end_reason is None:
-        raise ValueError("Similar termination evidence is required")
+    end_reason = _termination_reason(similar_trial, "Similar")
     if similar_trial.get("collision"):
         end_reason = "Collision"
     judged = rules.decision(metrics, pose, whole, terminal, end_reason, minimum < 0.5)
@@ -146,16 +157,43 @@ def identity_assignment(event):
     if (not isinstance(same, dict) or not isinstance(similar, list) or len(similar) != 3
             or any(not isinstance(t, dict) for t in similar)):
         raise ValueError("IC requires one Same and three distinct Similar trials")
-    original = same.get("actor_name", event.get("original_id"))
-    if original is not None and event.get("original_id", original) != original:
+    if same.get("candidate_id") is not None:
+        raise ValueError("Same control cannot have a distractor")
+    original = event.get("original_id")
+    if original is None:
+        original = same.get("actor_name")
+    if original is not None and (type(original) not in (int, str) or original == ""):
+        raise ValueError("invalid original target ID")
+    if same.get("actor_name") is not None and same["actor_name"] != original:
         raise ValueError("conflicting original target IDs")
-    identities = [trial.get("actor_name", trial.get("candidate_id")) for trial in similar]
+    identities = [trial.get("actor_name") if trial.get("actor_name") is not None
+                  else trial.get("candidate_id") for trial in similar]
     if (any(type(i) not in (int, str) or i == "" for i in identities)
             or len(set(identities)) != 3 or original in identities):
         raise ValueError("IC requires three recorded, distinct Similar person IDs")
     for trial, identity in zip(similar, identities):
         if trial.get("candidate_id") is not None and trial["candidate_id"] != identity:
             raise ValueError("conflicting Similar person IDs")
+    # Check measured identities wherever the capture supplies them. A Same
+    # control has no distractor, including before the activation boundary.
+    for trial, candidate in zip([same, *similar], [None, *identities]):
+        for row in trial.get("records", trial.get("trajectory", [])):
+            if candidate is None and row.get("candidate_active"):
+                raise ValueError("Same control cannot activate a distractor")
+            target_pose = row.get("target") or {}
+            for value in (row.get("original_id"), target_pose.get("identity"), target_pose.get("actor_id")):
+                if value is None:
+                    continue
+                if type(value) not in (int, str) or value == "" or value in identities:
+                    raise ValueError("invalid recorded original target ID")
+                if original is None:
+                    original = value
+                elif value != original:
+                    raise ValueError("conflicting original target IDs")
+            pose = row.get("candidate") or {}
+            if any(value is not None and value != candidate
+                   for value in (pose.get("identity"), pose.get("actor_id"))):
+                raise ValueError("conflicting recorded distractor IDs")
     return dict(original_id=original, similar_ids=identities)
 
 

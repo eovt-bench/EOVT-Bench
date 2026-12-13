@@ -40,6 +40,41 @@ class CurrentTests(unittest.TestCase):
         self.assertFalse(result["same_success"])
         self.assertEqual(result["similar_count"],0)
 
+    def test_native_stop_requires_completed_route_and_environment(self):
+        same = dict(trial(), end_reason="stop_called", task_is_stop_called=True,
+                    env_episode_over=True, route_completed=True)
+        self.assertTrue(qualify_same(same)["same_success_geometry"])
+        for key in ("finish", "task_is_stop_called", "env_episode_over", "route_completed"):
+            with self.subTest(key=key):
+                self.assertFalse(qualify_same(dict(same, **{key: False}))["same_success_geometry"])
+        self.assertFalse(qualify_same(dict(same, timedout=True))["same_success_geometry"])
+        for flag in ("lost", "collision_detected"):
+            self.assertFalse(qualify_same(dict(same, **{flag: True}))["same_success_geometry"])
+
+    def test_native_loss_and_collision_override_matching_trajectory(self):
+        for reason, failure in (("lost", "F_LOST"), ("collision", "F_COLLISION")):
+            with self.subTest(reason=reason):
+                scored = score_similar_trial(trial(), dict(trial(True), end_reason=reason))
+                self.assertEqual(scored["failure_reason"], failure)
+                self.assertFalse(scored["clear_distractor_behavior"])
+
+    def test_identity_binding_across_frames(self):
+        same = dict(trial(), actor_name=None)
+        same["records"][0]["original_id"] = "target"
+        similar = [dict(trial(True), candidate_id=k) for k in ("a", "b", "c")]
+        event = dict(same=same, similar=similar)
+        result = score_event(event)
+        self.assertEqual(result["original_id"], "target")
+        self.assertEqual(result["similar_ids"], ["a", "b", "c"])
+        row = similar[0]["records"][-1]
+        row["original_id"] = "other"
+        with self.assertRaisesRegex(ValueError, "conflicting original"):
+            score_event(event)
+        row["original_id"] = "target"
+        row["candidate"] = {"actor_id": "b"}
+        with self.assertRaisesRegex(ValueError, "distractor"):
+            score_event(event)
+
     def test_actual_timestamps_required(self):
         t=trial()
         del t["records"][1]["simulation_time_s"]

@@ -33,13 +33,23 @@ python evaluation/score_or_ic.py or FRAMES.jsonl.gz \
 python evaluation/aggregate_results.py OR_DIR --task or
 ```
 
-The scorer includes the native terminal frame. After 0.20 s of visibility,
-the first interval of invisibility lasting 0.15 s establishes loss. Recovery
-has a four-second window from loss onset. An opportunity requires a distance
-of 0.8–8 m and 0.20 s of usable observation. Following can start at opportunity
-onset and must last 0.40 s. A gap over 0.20 s breaks a continuous run.
-Collision or native termination ends the recovery window.
-See the [time rules](../evaluation/or_current.py) for exact predicates.
+The reference occlusion selects the event. The policy camera determines
+whether the target is lost. Let P denote visible target pixels, A the image
+area in pixels and Q the synchronized full target projection in pixels.
+
+1. **Loss** requires 0.20 s with `P ≥ max(16, ceil(0.001 × A))`, followed by
+   the first 0.15 s continuously below that threshold. The first invisible
+   frame marks loss onset. Score only the first confirmed loss per rollout.
+2. **Opportunity** requires `0.003 ≤ P/A ≤ 0.40`, `P/Q ≥ 0.25` and a distance
+   of 0.8–8 m simultaneously for 0.20 s after loss confirmation.
+3. **Recovery** requires a visible target within 3 m,
+   `3000/(384 × 384) < P/A < 0.30` and no collision for 0.40 s. Following
+   can start at opportunity onset. Both durations must be satisfied.
+
+The window ends four seconds after loss onset, or earlier on collision or
+native termination. A gap over 0.20 s breaks a continuous run. RSR and VOR
+use confirmed losses as the denominator. CRR uses confirmed opportunities.
+See the [scorer](../evaluation/or_current.py).
 
 - Provide JSONL, a JSON array or a JSON object containing `records` or `frames`.
   Gzip is supported. Each frame needs `step` starting at zero, increasing
@@ -64,6 +74,23 @@ success uses every parsed final event, including those without a loss.
 Missing native outcomes produce `native_unknown`, a null `native_sr_pct`
 and `native_sr_bounds_pct`. Check file coverage separately. An absent result
 file cannot be counted as a recorded event with unknown outcome.
+
+## IC original-target following
+
+1. **Screen Same.** Check normal completion, collision and close contact,
+   final distance and heading, joint support over the last 0.48 s, and
+   movement of both actors. Exclude all three Similar trials if Same fails.
+2. **Judge Similar.** From actual distractor activation, compare complete
+   paths using weighted DTW, discrete Fréchet distance, endpoint, length and
+   heading. When the original target moves differently, use direct evidence
+   of sustained following from distance, heading and time.
+3. **Read the outcome.** `follow_original_target` indicates continued
+   following. Loss, collision, sustained distractor preference or insufficient
+   following can all yield `failure`. Only `F_DISTRACTOR_POSE` explicitly
+   indicates sustained terminal distractor preference. The decision excludes OTPR.
+
+See [thresholds](../evaluation/PROTOCOL.md#ic-qualify-same-before-judging-similar)
+and [identity and termination fields](DATA_FORMAT.md).
 
 ## IC comparisons on common Same events
 

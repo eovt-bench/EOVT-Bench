@@ -25,8 +25,8 @@ See [installation](INSTALLATION.md), [audit](REPOSITORY_AUDIT.md),
 `configs/environment_validated.json` and `VALIDATION_REPORT.json`.
 Fresh-environment checks include actual GPU rollouts, not only CLI help.
 Run `python scripts/check_documentation.py` to check local documentation links.
-Archived aggregate measurements and demonstrations retain their original
-evidence. Use synchronized records to calculate new measurements.
+The [baseline tables](HISTORICAL_REFERENCE_RESULTS.md) describe the measured
+runs. Use synchronized records to score your own runs.
 
 ## Publication scope
 

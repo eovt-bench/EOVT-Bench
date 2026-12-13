@@ -1,8 +1,8 @@
 # Resources and public results
 
 Git contains code, compressed task definitions, configuration, fixed identity
-metadata and input episode examples. Baseline aggregate values and confidence
-intervals are archived in `docs/HISTORICAL_REFERENCE_RESULTS.md`. No baseline
+metadata and input episode examples. The [baseline tables](HISTORICAL_REFERENCE_RESULTS.md)
+provide aggregate values and confidence intervals. No baseline
 per-episode results, result-file inventory or result archive is distributed.
 
 ## Simulation assets

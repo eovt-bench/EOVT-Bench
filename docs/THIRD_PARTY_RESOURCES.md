@@ -17,7 +17,7 @@ under the terms applicable to their use.
 | Spot robot | `assets/robots/hab_spot_arm/` | Use Habitat's official resource route below, retain notices and check exact compatibility. |
 | YOLO11x weights (RGB baseline only) | `assets/detectors/yolo11x.pt` | Download separately from the official Ultralytics release under the applicable terms. |
 | Fixed IDs, descriptions, Similar candidates | `assets/humanoids/*.json` | Included in Git. No avatar meshes or motion/model parameters are included. |
-| Historical baseline aggregate values | `docs/HISTORICAL_REFERENCE_RESULTS.md` | Numeric tables and confidence intervals only; no raw baseline result download. |
+| Baseline aggregate values | [Reference results](HISTORICAL_REFERENCE_RESULTS.md) | Numeric tables and confidence intervals only; no raw baseline result download. |
 
 `assets/manifest.json` pins the **actual experiment files**. Resource presence
 or a matching hash establishes compatibility, not permission to redistribute.

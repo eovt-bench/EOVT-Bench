@@ -12,8 +12,8 @@ The repository is intended for public access. The published package contains
 the benchmark interface, diagnostic baselines, shared evaluator,
 configuration, metadata and selected qualitative demonstrations.
 
-Historical baseline aggregate values are archived separately from current
-evaluation instructions in `docs/HISTORICAL_REFERENCE_RESULTS.md`.
+[Baseline reference results](HISTORICAL_REFERENCE_RESULTS.md) include
+aggregate measurements and layout-cluster confidence intervals.
 No raw baseline result JSONs, result-file manifest, or baseline result archive
 is distributed. Input episode JSONs and user-facing output schema documentation
 remain part of the benchmark interface.

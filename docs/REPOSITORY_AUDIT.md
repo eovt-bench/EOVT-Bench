@@ -64,8 +64,8 @@ is included in Git or resource attachments.
 
 The current numerical settings are declared initial operational rules.
 Twenty frozen IC development pairs establish code regression only; independent
-human validation and universal threshold robustness are not claimed. The archived
-population tables describe the runs that produced them. These scientific limits
+human validation and universal threshold robustness are not claimed. The [baseline tables](HISTORICAL_REFERENCE_RESULTS.md)
+describe the runs that produced them. These scientific limits
 remain explicit without substituting for executable installation verification.
 
 ## Repeatable checks

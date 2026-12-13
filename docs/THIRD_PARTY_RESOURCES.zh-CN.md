@@ -15,7 +15,7 @@
 | Spot机器人 | `assets/robots/hab_spot_arm/` | 通过Habitat官方资源渠道获取，保留声明并核对文件校验值。 |
 | YOLO11x权重 | `assets/detectors/yolo11x.pt` | 从Ultralytics官方资源页获取并遵守其条款；仅RGB Tracker PID需要。 |
 | 人物ID、文字描述和三个相似候选 | `assets/humanoids/*.json` | 已保留在Git中，不包含人物网格、模型参数或动作文件。 |
-| 两个baseline的历史汇总 | `docs/HISTORICAL_REFERENCE_RESULTS.md` | 仅提供数值表与置信区间，不提供原始结果下载。 |
+| 两种基线的汇总结果 | [基线参考结果](HISTORICAL_REFERENCE_RESULTS.md) | 仅提供数值表与置信区间，不提供原始结果下载。 |
 
 完整目标文件、大小、SHA-256见`assets/manifest.json`，
 各资源组及官方地址见`assets/resource_policy.json`。

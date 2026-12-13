@@ -59,6 +59,18 @@ flags and termination evidence. The [scorer](../evaluation/ic_current.py)
 accepts nested poses or flat fields including `robot_position`,
 `robot_heading_rad`, `original_position` and `distractor_position`.
 
+Use `same.actor_name` or `original_id` for the original target. For each
+Similar trial use `actor_name` or `candidate_id` for its distractor. The
+scorer checks recorded `original_id` and nested `target` and `candidate`
+identity fields (`identity` or `actor_id`) against the assignment. The Same
+control must have no active distractor.
+
+Supply `end_reason` or `status` per trial. Native `lost` and `collision`
+map to `Lost` and `Collision`. For PID captures, `stop_called` counts as
+normal completion only when `finish`, `env_episode_over`, `task_is_stop_called`
+and `route_completed` are all true and there is no timeout, loss or collision.
+A normal run can still fail Same geometry.
+
 ## Scored records
 
 - STT records include `success`, `following_rate` and `collision`.
