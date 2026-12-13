@@ -8,7 +8,7 @@
 | Association | IoU, center motion and RGB appearance | Shared association on target-specific detections |
 | Control | Bounding-box PID | Same PID implementation |
 | Privileged policy input | No target position, identity, future path or reference event labels | Target box/facing and semantic ID from simulator |
-| Online task support | STT, current OR and current IC | STT, current OR and current IC |
+| Online task support | STT, OR and IC | STT, OR and IC |
 
 The RGB detector ignores target-truth task observations. Evaluator access to
 simulator state for termination, progression and logging is distinct from
@@ -28,24 +28,11 @@ PID commands and simulator velocity multipliers are different quantities;
 the full simulator configuration is under `configs/habitat/`.
 
 IC activates a candidate at the first visible-to-invisible transition or
-the existing estimated-event-step fallback. It preserves the historical
+the existing estimated-event-step fallback. It preserves the
 one-meter offset placement and subsequent environment motion. The original
 target stays present; robot actions continue.
 
-Historical baseline dominance is the fraction of post-activation steps for which Euclidean
-robot-to-original distance is strictly smaller than robot-to-candidate distance.
-An equal-distance step contributes false to that comparison. The existing
-runtime's recorded empty-trace behavior is retained. Navigation-graph distance
-and reachability handling are not claimed.
-
-The historical runner's facing/dominance summaries and BIA/SameSR/SwapSR
-fields are legacy compatibility outputs. They must not be presented as v0.2
-OR/IC results. Canonical v0.2 scoring is performed by
-`evaluation/score_or_ic.py` from the synchronized evidence described in
-`evaluation/PROTOCOL.md`; historical summaries alone are insufficient.
-The latest demonstration package also supplies complete scorer inputs.
-
-## Current OR/IC collection
+## OR and IC collection
 
 The default runner records initialization and every actual simulator step,
 including simulation timestamps, complete robot/actor transforms, action
@@ -61,7 +48,7 @@ zero projection and clipping checks preserve invalid ratios as missing evidence.
 Projection does not advance or teleport the policy environment.
 
 Each current result records its evidence path/SHA-256, execution fingerprint
-and scorer version. Each evidence attempt has a separate directory; aggregation
+and scorer identifier. Each evidence attempt has a separate directory; aggregation
 ignores these auxiliary files. Resume requires all evidence checks to pass.
 `--episode-id` selects fixed cases; `--seed` sets Python/NumPy trial seeds.
 The resolved simulator configuration and source checksums are retained in
@@ -73,8 +60,4 @@ python run_baseline.py --variant oracle_pid --task or --gpu 0 --resume
 python run_baseline.py --variant rgb_tracker_pid --task ic --gpu 0 --resume
 ```
 
-Real local simulator smoke checks cover both methods' current OR and full
-1+3 IC execution. They verify the interface, not population performance.
-Historical reproduction requires `--legacy-online-metrics`, writes to
-`or_legacy` / `ic_legacy`, and must be aggregated with `--allow-legacy`.
-Historical results do not carry the current v0.2 scorer version.
+For offline scoring and cross-run comparisons, see [analysis](ANALYSIS.md).

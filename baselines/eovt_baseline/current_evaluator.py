@@ -23,7 +23,7 @@ from .runtime import layout_id, preconfigure_avatar, scene_category
 
 sys.path.insert(0, str(EOVT_BENCH_ROOT / "evaluation"))
 from ic_current import score_event as score_ic
-from or_current import score_event as score_or
+from or_current import VERSION as OR_PROTOCOL, score_event as score_or
 
 
 def context(episode, task, method, fingerprint):
@@ -44,7 +44,7 @@ def resumable(path, task, fingerprint, output_root):
         data = json.loads(path.read_text(encoding="utf-8"))
         if not isinstance(data, dict):
             return False
-        version = (data.get("protocol_version") == "eovt-or-visibility-v0.2" if task == "or"
+        version = (data.get("protocol_version") == OR_PROTOCOL if task == "or"
                    else data.get("identity_evaluator_version") == "eovt-ic-behavior-v0.2")
         evidence = (output_root / data["evidence"]).resolve()
         intact = evidence.is_relative_to(output_root.resolve()) and evidence.is_file()
@@ -157,7 +157,9 @@ def evaluate_current(habitat, habitat_config, dataset, agent, baseline_config, t
                     recorder.close()
                 recorder.complete(trial_result)
                 rows = finish_or_projection(recorder)
-                result = {**meta, **score_or(rows), "episode_metrics": trial_result}
+                native = {"step": trial_result["total_steps"], "success": trial_result["success"]}
+                result = {**meta, **score_or(rows, native=native), "episode_metrics": trial_result,
+                          "projection_source": "rendered"}
                 evidence_input = folder / "frames.jsonl"
             else:
                 event = _event_metadata(episode)

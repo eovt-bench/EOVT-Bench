@@ -10,7 +10,7 @@ sys.path.insert(0, str(ROOT / "evaluation"))
 sys.path.insert(0, str(ROOT / "baselines"))
 from reporting import summarize_directory
 from eovt_baseline.result_schema import validate_result, valid_final_result
-from eovt_baseline.runner import build_parser, require_supported_protocol
+from eovt_baseline.runner import build_parser
 
 
 class ReportingTests(unittest.TestCase):
@@ -65,7 +65,7 @@ class ReportingTests(unittest.TestCase):
                     "success": 0, "following_rate": 0, "collision": 0,
                     "rsr": 0, "vor": 1, "online_summary_protocol": "legacy-facing-k1"}
             (root / "case.json").write_text(json.dumps(data))
-            with self.assertRaisesRegex(ValueError, "allow-legacy"):
+            with self.assertRaisesRegex(ValueError, "incompatible"):
                 summarize_directory(root, "or", 0)
             report = summarize_directory(root, "or", 0, allow_legacy=True)
             self.assertEqual(report["input_protocol_versions"], ["legacy-facing-k1"])
@@ -93,13 +93,9 @@ class ReportingTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "three binary"):
                 summarize_directory(root, "ic", 0)
 
-    def test_baseline_current_protocol_is_default_and_legacy_is_explicit(self):
-        for task in ("or", "ic"):
-            args = build_parser().parse_args(["--variant", "oracle_pid", "--task", task])
-            self.assertFalse(args.legacy_online_metrics)
-            require_supported_protocol(args)
-            args.legacy_online_metrics = True
-            require_supported_protocol(args)
-        require_supported_protocol(
-            build_parser().parse_args(["--variant", "oracle_pid", "--task", "stt"])
-        )
+    def test_single_baseline_entry_for_all_tasks(self):
+        parser = build_parser()
+        for task in ("stt", "or", "ic"):
+            args = parser.parse_args(["--variant", "oracle_pid", "--task", task])
+            self.assertEqual(args.task, task)
+            self.assertFalse(hasattr(args, "legacy_online_metrics"))

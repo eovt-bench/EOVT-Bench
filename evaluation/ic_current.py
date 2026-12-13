@@ -139,24 +139,40 @@ def score_similar_trial(same_trial, similar_trial, *, require_qualified_same=Tru
                 last_frame=frames[-1], otpr_used_for_decision=False, **judged)
 
 
-def score_event(event: dict[str, Any]):
+def identity_assignment(event):
+    """Keep the measured target and ordered distractor IDs with the labels."""
     same = event.get("same")
     similar = event.get("similar", event.get("similar_trials"))
-    if not isinstance(same, dict) or not isinstance(similar, list) or len(similar) != 3:
+    if (not isinstance(same, dict) or not isinstance(similar, list) or len(similar) != 3
+            or any(not isinstance(t, dict) for t in similar)):
         raise ValueError("IC requires one Same and three distinct Similar trials")
-    identities=[trial.get("actor_name",trial.get("candidate_id")) for trial in similar]
-    if any(identity is None for identity in identities) or len(set(identities)) != 3:
+    original = same.get("actor_name", event.get("original_id"))
+    if original is not None and event.get("original_id", original) != original:
+        raise ValueError("conflicting original target IDs")
+    identities = [trial.get("actor_name", trial.get("candidate_id")) for trial in similar]
+    if (any(type(i) not in (int, str) or i == "" for i in identities)
+            or len(set(identities)) != 3 or original in identities):
         raise ValueError("IC requires three recorded, distinct Similar person IDs")
+    for trial, identity in zip(similar, identities):
+        if trial.get("candidate_id") is not None and trial["candidate_id"] != identity:
+            raise ValueError("conflicting Similar person IDs")
+    return dict(original_id=original, similar_ids=identities)
+
+
+def score_event(event: dict[str, Any]):
+    assignment = identity_assignment(event)
+    same = event["same"]
+    similar = event.get("similar", event.get("similar_trials"))
     qualification = qualify_same(same)
     if not qualification["same_success_geometry"]:
-        return dict(identity_evaluator_version=VERSION, same_success=False,
+        return dict(identity_evaluator_version=VERSION, same_success=False, **assignment,
                     same_valid_geometry=False, same_qualification=qualification,
                     similar_count=0, similar_follow_original_count=0,
                     similar_results=[], effective_follow_ratio=None,
                     event_label="same_control_failure")
     results = [score_similar_trial(same, trial) for trial in similar]
     retained = sum(row["behavior_label"] == "follow_original_target" for row in results)
-    return dict(identity_evaluator_version=VERSION, same_success=True,
+    return dict(identity_evaluator_version=VERSION, same_success=True, **assignment,
                 same_valid_geometry=True, same_qualification=qualification,
                 original_same_success=same.get("success"),
                 similar_count=3, similar_follow_original_count=retained,

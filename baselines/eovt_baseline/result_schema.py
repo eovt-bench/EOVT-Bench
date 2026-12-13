@@ -79,7 +79,7 @@ def validate_result(data: dict[str, Any], task: str | None = None) -> list[str]:
         ):
             errors.append("current IC requires three binary Similar results")
         return errors
-    if data.get("protocol_version") == "eovt-or-visibility-v0.2":
+    if data.get("protocol_version") == "eovt-or-native-time":
         for key in ("actual_loss","opportunity","recovered","censored"):
             if not isinstance(data.get(key),bool):
                 errors.append("missing boolean "+key)

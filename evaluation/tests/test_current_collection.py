@@ -22,7 +22,7 @@ class EvidenceContractTests(unittest.TestCase):
             evidence.write_text('{"step":0}\n')
             result = root / "event.json"
             data = {
-                "protocol_version": "eovt-or-visibility-v0.2",
+                "protocol_version": "eovt-or-native-time",
                 "execution_fingerprint": "frozen",
                 "actual_loss": False, "opportunity": False,
                 "recovered": False, "censored": False,

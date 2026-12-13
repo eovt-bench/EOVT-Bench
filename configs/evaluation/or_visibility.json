@@ -1,0 +1,22 @@
+{
+  "version": "eovt-or-native-time",
+  "visible_min_pixels": 16,
+  "visible_fraction": 0.001,
+  "initial_duration_s": 0.2,
+  "loss_duration_s": 0.15,
+  "image_fraction_min": 0.003,
+  "image_fraction_max": 0.4,
+  "target_visibility_min": 0.25,
+  "observation_distance_min_m": 0.8,
+  "observation_distance_max_m": 8.0,
+  "opportunity_duration_s": 0.2,
+  "following_duration_s": 0.4,
+  "follow_distance_min_m": 0.0,
+  "follow_distance_max_m": 3.0,
+  "follow_fraction_min": 0.020345052083333332,
+  "follow_fraction_max": 0.3,
+  "recovery_window_s": 4.0,
+  "maximum_evidence_gap_s": 0.2,
+  "use_usable_observation_for_loss": false,
+  "serial_confirmation": false
+}

@@ -1,6 +1,6 @@
 # 自建场景与第三方资源获取说明
 
-资源策略版本：`separate-scenes-and-external-resources-20261125`；官方页面核对日期：2026-11-21。
+官方页面于 2026-11-21 核对。
 
 本仓库保留评测代码、配置、episodes、事件标注、固定人物分配、相似人物信息和校验清单。
 场景、定制人物、机器人资源及检测器权重不再通过混合资源包提供下载。
@@ -12,7 +12,7 @@
 | --- | --- | --- |
 | EOVT 的60个真实布局 | `scenes/layout_instances/` | 全部场景由benchmark作者自行搭建，由作者提供固定布局包，无需另找第三方场景下载。运行`python scripts/download_resources.py --kind scenes`获取独立场景包，不包含人物、机器人或检测器资源。 |
 | 定制人物及动作 | `assets/humanoids/humanoid_data/` | 使用作者提供的[humanoids.zip下载地址](https://drive.google.com/file/d/1aE_wyvPqvOuVmF8px2vTO3trr70DKf1l/view?pli=1)，解压放置后核对原实验清单。 |
-| Spot机器人 | `assets/robots/hab_spot_arm/` | 通过Habitat官方资源渠道获取，保留声明并核对版本和文件校验值。 |
+| Spot机器人 | `assets/robots/hab_spot_arm/` | 通过Habitat官方资源渠道获取，保留声明并核对文件校验值。 |
 | YOLO11x权重 | `assets/detectors/yolo11x.pt` | 从Ultralytics官方资源页获取并遵守其条款；仅RGB Tracker PID需要。 |
 | 人物ID、文字描述和三个相似候选 | `assets/humanoids/*.json` | 已保留在Git中，不包含人物网格、模型参数或动作文件。 |
 | 两个baseline的历史汇总 | `docs/HISTORICAL_REFERENCE_RESULTS.md` | 仅提供数值表与置信区间，不提供原始结果下载。 |
@@ -49,7 +49,7 @@ benchmark作者于2026-11-21确认：Road、Indoor、Industrial场景均由其�
    保留仓库中固定的`assets/humanoids/humanoid_infos.json`、
    `humanoid_descriptions.json`和`appearance_top3.json`，不要用下载包中的同名元数据覆盖。
 4. 执行`python scripts/check_resources.py --group humanoids`。
-   如有缺失或不一致，先排查资源版本；通用模型不能替代固定评测人物。
+   如有缺失或不一致，先检查资源来源；通用模型不能替代固定评测人物。
 
 对于适用SMPL-X条款的内容，仍可查阅[官网](https://smpl-x.is.tue.mpg.de/)、
 [模型许可](https://smpl-x.is.tue.mpg.de/modellicense.html)和
@@ -69,9 +69,9 @@ python -m habitat_sim.utils.datasets_download \
   --uids hab_spot_arm --data-path /path/to/separate/habitat-data
 ```
 
-官方文件已实际下载核对。22个二进制文件与实验版本一致，三个文本文件需要明确转换：
+官方文件已实际下载核对。22个二进制文件与实验所用文件一致，三个文本文件需要明确转换：
 README和许可文件仅统一换行符；URDF另外去除八个机械臂部件的可视网格，保留碰撞几何。
-使用以下脚本从固定官方版本获取并转换，转换后25个文件的SHA-256均与实验清单一致：
+使用以下脚本从指定的官方来源获取并转换，转换后25个文件的SHA-256均与实验清单一致：
 
 ```bash
 python scripts/prepare_spot.py --download --source .downloads/spot-official

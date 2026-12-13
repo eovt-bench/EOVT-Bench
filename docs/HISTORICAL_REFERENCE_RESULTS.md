@@ -4,12 +4,8 @@ These tables are archived numerical references, not current OR/IC scores.
 No per-episode baseline results are distributed.
 
 
-These are historical aggregate values from completed baseline runs, evaluated
-with `eovt-evaluator-20261121`. Brackets give 95% layout-cluster bootstrap intervals
-(2,000 repetitions). Rates are percentages; MRS is in steps. The current video
-update does not rerun these baselines or change their measured values.
-Per-episode baseline result JSONs, result-file inventories and result archives
-are not distributed in Git or Releases.
+Brackets give 95% layout-cluster bootstrap intervals
+(2,000 repetitions). Rates are percentages. MRS is in steps.
 
 ## STT
 
@@ -32,9 +28,5 @@ are not distributed in Git or Releases.
 | RGB Tracker PID | 630 | 174 | 72.22 [68.97, 75.39] | 72.80 [65.15, 80.61] |
 | Oracle PID | 629 | 130 | 79.17 [75.97, 82.38] | 61.79 [51.99, 71.78] |
 
-**Version and interpretation.** The tables above preserve the previously
-reported aggregate reference values and are labeled with their original
-evaluator version. They are not silently recomputed under the new OR/IC
-protocol. New runs must record the evaluator and protocol version alongside
-their results. The protocol is diagnostic: it describes capability failure
-modes and is not intended to establish a universal ranking of models.
+These tables document the archived baseline runs. For comparisons with a
+new run, score the synchronized evidence with the same decision rules.

@@ -25,13 +25,11 @@ def tracked_paths(root):
 
 def refresh():
     paths = tracked_paths(ROOT)
-    version = (ROOT / "VERSION").read_text().strip()
     manifest = {
-        "version": version,
         "resource_policy_version": json.loads(
             (ROOT / "assets/resource_policy.json").read_text(encoding="utf-8")
         )["policy_version"],
-        "distribution_update": "2026-11-25",
+        "distribution_update": "2026-12-13",
         "scope": "Git source and compact metadata; separately installed assets are excluded.",
         "excluded_from_manifest": sorted(EXCLUDED),
         "files": [
@@ -51,8 +49,6 @@ def verify(root=ROOT):
     paths = [item["path"] for item in manifest["files"]]
     if len(paths) != len(set(paths)):
         errors.append("duplicate manifest paths")
-    if manifest["version"] != (root / "VERSION").read_text().strip():
-        errors.append("manifest version differs from VERSION")
     for item in manifest["files"]:
         name = item["path"]
         parts = PurePosixPath(name)
@@ -85,7 +81,7 @@ def verify(root=ROOT):
         elif not target.is_file() or digest(target) != checksum:
             errors.append("checksum mismatch: " + name)
     return {"status": "FAIL" if errors else "PASS", "files": len(paths),
-            "version": manifest["version"], "errors": errors}
+            "errors": errors}
 
 
 def main():

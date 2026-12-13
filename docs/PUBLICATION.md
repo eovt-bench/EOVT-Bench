@@ -9,7 +9,7 @@ benchmark-owned scenes, task data and documentation on 2026-11-25.
 third-party resources retain their original terms.
 
 The repository is intended for public access. The published package contains
-the benchmark interface, diagnostic baselines, versioned evaluator,
+the benchmark interface, diagnostic baselines, shared evaluator,
 configuration, metadata and selected qualitative demonstrations.
 
 Historical baseline aggregate values are archived separately from current
@@ -23,9 +23,4 @@ demonstrations of task behavior, not a release of OmTrackVLA weights or
 internal implementation. Their metric caveats and evidence are described in
 the qualitative case index.
 
-OR and IC threshold settings are published as an initial versioned protocol.
-Historical aggregate tables keep their original evaluator label; new runs
-must report the protocol version used for scoring.
-
-Rewriting repository history cannot revoke copies already downloaded by
-others or independently clear hosting-provider caches.
+The [protocol](../evaluation/PROTOCOL.md) defines the OR and IC decision rules.

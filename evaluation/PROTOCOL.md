@@ -1,8 +1,7 @@
-# Evaluation protocol v0.2
+# Evaluation protocol
 
-Protocol: `eovt-or-ic-v0.2`. Versioned thresholds are initial operational
-choices, not universal or independently optimized constants. The v0.1 code
-and threshold file remain explicitly historical; they are not the default CLI.
+See the [offline analysis guide](../docs/ANALYSIS.md) for input formats,
+subset selection, common Same comparisons and route checks.
 
 ## STT
 
@@ -11,34 +10,34 @@ and `collision` values. Average episodes; do not pool their time steps.
 
 ## OR: actual loss, an observation opportunity, then stable following
 
-The reference event index still uses 0.25 m sampling, a 2.0 m observer lag,
+The reference event index uses 0.25 m sampling, a 2.0 m observer lag,
 9 rays with at least 5 blocked, a pre-clear length >2.5 m and an occlusion
 length >=0.5 m. These filters provide common task indices. They do not assert
 that the executing policy necessarily loses the target.
 
 Use synchronized target-instance masks and genuine simulation timestamps.
-After five initial visible records, three consecutive invisible records
-establish actual loss. Visibility means at least
-`max(16, ceil(0.001*image_area))` target-instance pixels. No actual loss:
-report separately, exclude from the OR denominator.
+A continuous visible interval of 0.20 s establishes initial observation.
+Visibility requires at least `max(16, ceil(0.001 * image_area))` target pixels.
+Use the first subsequent invisible interval lasting at least 0.15 s. Its
+first frame marks loss onset. Exclude events without a confirmed loss from
+the recovery denominator. A time gap over 0.20 s breaks a continuous run.
 
-After loss, an opportunity requires target image fraction 0.003–0.40,
-visible target pixels / complete target projection pixels >=0.25, and
-robot-target distance >=0.8 m, continuously for 0.2 simulation seconds.
-Complete target projection is rendered with the same pose and camera in an
-unoccluded target-only rendering. An invalid projection is missing evidence,
-not a zero-visibility observation.
-Tiny rasterization differences can make visible pixels slightly exceed the
-full projection; the recorder clips the ratio to 1 after rejecting ratios
-above 1.01. Original pixel counts and clone-disagreement counts remain logged.
+After loss confirmation, an observation opportunity requires all of these
+conditions for at least 0.20 s.
 
-Recovery requires effective STT following after opportunity confirmation,
-continuously for 0.4 simulation seconds: distance <=3.0 m, target pixels
->3000 and <30% of a 384x384 image, and no recorded collision. Equivalent
-pixel fractions are used at another resolution. The recovery window remains
-50 environment steps from loss onset. Elapsed-time confirmation uses actual
-timestamps; the window is explicitly in steps and is not converted to a
-constant duration.
+- Target pixels divided by image area lie in [0.003, 0.40].
+- Visible pixels divided by complete target projection pixels reach 0.25.
+- Robot-to-target distance lies in [0.8, 8] metres.
+
+For direct rendering, use the captured camera and target pose in a target-only
+scene. The recorder checks alignment and clipping. Unavailable projection
+evidence remains unknown. Keep the projection source with the result.
+
+Following requires distance at most 3 m, target pixel fraction strictly
+between 3000 / (384 × 384) and 0.30, and no collision. It must last 0.40 s
+and may begin at opportunity onset. Recovery is confirmed once both required
+durations are met. End the search at the earliest of four seconds after loss
+onset, collision or native termination. Exclude extended captures from scoring.
 
 At most one loss/opportunity/recovery sequence is scored per indexed rollout:
 the first confirmed runtime loss after initial visibility. Reference index
@@ -49,7 +48,7 @@ with that reference interval.
 RSR = recovered / actual runtime loss events
 VOR = observation opportunities / actual runtime loss events
 CRR = recovered / observation opportunities
-MRS = mean(recovery confirmation step - loss onset step), recovered only
+MRT = mean(recovery confirmation time - loss onset time), recovered only, seconds
 ```
 
 An administrative cut is censored. Known task termination or collision is
@@ -58,16 +57,14 @@ if an outcome remains unobserved, return null and bounds, not a fabricated
 failure or a reduced denominator. A confirmed recovery is already known even
 if the full window was not subsequently recorded.
 
-Implementation: `evaluation/or_visibility.py`; settings:
-`configs/evaluation/or_visibility_v0.2.json`.
+See the [scorer](or_current.py) and [thresholds](../configs/evaluation/or_visibility.json).
 
 ## IC: qualify Same before judging Similar
 
 Each event contains 1 Same control and 3 trials with distinct recorded
 appearance-neighbor IDs. The original target remains present; the additional
-person is a distractor. Robot actions continue in closed loop. Historical
-metadata may contain `hold_pose_after_event`; actual execution and recorded
-robot poses take precedence and must be reported.
+person is a distractor. Robot actions continue in closed loop. Use the recorded
+poses and activation boundaries for each trial.
 
 Same geometric qualification requires normal completion, no recorded
 collision or <0.5 m contact proxy, final original-target distance 1–3 m,
@@ -109,10 +106,9 @@ automatically an identity switch. OTPR is optional audit information only;
 no OTPR threshold contributes to the binary decision. These are behavioral
 criteria, not direct access to the model's internal identity decision.
 
-Settings: `ic_same_geometry_v0.2.json`, `ic_behavior_v0.2.json` and
-`ic_spatial_v0.2.json` under `configs/evaluation/`. The public implementation
-was checked for code-regression agreement with 20 frozen development pairs;
-that check is not independent human validation.
+See the [IC scorer](ic_current.py) and [decision rules](ic_rules.py).
+The implementation has been regression tested on frozen development pairs.
+Independent human validation is still pending.
 
 ## Run and aggregate
 
@@ -124,11 +120,6 @@ python evaluation/score_or_ic.py ic ic_event.json --output ic_result.json
 The OR input is JSONL, a JSON list, or a JSON object containing `records`
 (accepted alias: `frames`). IC input
 contains `same` and exactly three `similar` trial objects with person IDs.
-Complete examples accompany the current qualitative Release.
-The current video archive's scorer byte manifest is tied to source tag
-`v0.2.4-videos.20261125`; use that tag for exact archival byte reproduction.
-Subsequent source audits may improve wrappers without changing the frozen
-numerical decision rules or replacing that archived manifest.
 
 Report Same eligibility, eligible Similar count, original-target-following
 count and `effective_follow_ratio`. Keep exclusions separate from failures.
@@ -137,12 +128,4 @@ Aggregate IC trials within event before resampling layouts.
 Custom event IDs require explicit `layout` or `layout_id` context. With
 bootstrap enabled, missing layout evidence is an error.
 
-The default aggregation entry rejects historical OR/IC results. Explicit
-`--allow-legacy` enables historical analysis and reports input versions;
-mixed current/historical evaluator versions remain an error.
-`event_filter_sensitivity.py` is a historical-metric subset tool requiring
-the same explicit opt-in. It is not a current v0.2 sensitivity evaluator.
-
-Historical baseline aggregate tables retain their original scoring version.
-Qualitative examples are selected illustrations, not population estimates.
-No model weights or model implementation are distributed.
+Keep one run per result directory. Incompatible scoring rules cannot be pooled.

@@ -1,11 +1,11 @@
-# OmTrackVLA: current task videos and evaluation evidence
+# OmTrackVLA: task videos and evaluation evidence
 
 Twelve selected robot-first-person demonstrations: STT, OR and IC each have
 two successes and two failures. These are illustrations, not a balanced
 performance estimate. OmTrackVLA weights and internal implementation are not
 included. No video is an Oracle PID substitute or an offline motion replay.
 
-STT retains its unchanged original success definition and was captured again
+STT was captured
 on November 25 with actual simulation timestamps. OR comes from the complete November 24/25 raw
 closed-loop collection and is rescored with synchronized instance masks,
 complete target projections and real timestamps. IC was newly run on
@@ -25,11 +25,11 @@ without re-encoding; original simulation timestamps and scores are unchanged.
 No frames are interpolated or dropped. Inference latency is not part of the
 simulated scene time; the videos deliberately slow the simulated movement for inspection.
 
-OR labels follow eovt-or-visibility-v0.2: actual loss, >=0.2 s of a usable
+The archived OR labels reflect actual loss, >=0.2 s of a usable
 observation opportunity, then >=0.4 s of stable following within the declared
 50-step window. No-loss/censored cases are not selected as failures.
 
-IC labels follow eovt-ic-behavior-v0.2: qualify Same geometrically, compare
+The IC checks qualify Same geometrically, compare
 complete post-activation trajectories and body headings, then use direct
 pose support where needed. OTPR is audit-only. Failure does not necessarily
 mean an identity switch. The same geometric field is distinct from original
@@ -47,7 +47,8 @@ For OR use `python evaluation/score_or_ic.py or frames.jsonl --output scored.jso
 Instance masks and full projections
 are bundled as NPZ arrays to verify the numerical pixel evidence.
 
-See protocol/PROTOCOL.md and the four v0.2 configuration files.
+The [evaluation protocol](../evaluation/PROTOCOL.md) describes scoring for your runs.
+Rescoring archived evidence can yield different OR labels.
 The package excludes model source, weights, scenes, and humanoid meshes.
 
 [Current archive](https://github.com/eovt-bench/EOVT-Bench/releases/download/v0.2.4-videos.20261125/eovt-omtrack-half-speed-cases-20261125.zip)

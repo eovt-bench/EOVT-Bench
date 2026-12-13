@@ -1,11 +1,11 @@
 {
-  "evaluator_version": "eovt-evaluator-20261125-v0.2",
-  "protocol_version": "eovt-or-ic-v0.2",
-  "legacy_protocol_version": "eovt-or-ic-initial-v0.1",
+  "evaluator_version": "eovt-bench",
+  "protocol_version": "eovt-or-native-time",
   "bootstrap_unit": "layout",
   "default_repetitions": 2000,
   "default_seed": 20261121,
   "or_scoring_module": "evaluation/or_visibility.py",
   "ic_scoring_module": "evaluation/ic_behavior.py",
-  "otpr_used_for_current_ic_decisions": false
+  "otpr_used_for_current_ic_decisions": false,
+  "ic_protocol": "eovt-ic-behavior-v0.2"
 }

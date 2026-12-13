@@ -1,19 +1,21 @@
-# Release status
+# Scope and verification
 
-Source release: `0.2.8`; evaluator: `eovt-or-ic-v0.2`.
-Checked on 2026-11-25. Technical execution/resource verification is complete
-for the recorded configuration. On 2026-11-25 the owner authorized MIT for
-benchmark-owned code and CC BY 4.0 for benchmark-owned scenes, task data and
-documentation. The license-selection requirement is resolved; third-party
-components retain their original terms. See [licensing](LICENSING.md).
+The [offline tools](ANALYSIS.md) support STT subsets, native-time OR scoring,
+common Same comparisons and ordered target route checks. See the
+[protocol](../evaluation/PROTOCOL.md) for metric definitions.
+
+## Installation checks
+
+`VALIDATION_REPORT.json` documents installation and GPU checks performed on
+2026-11-25. Those checks cover the recorded environment and execution paths.
+The [licensing guide](LICENSING.md) describes rights and attribution.
 
 ## Included and executable
 
 - 60 fixed author-constructed layouts, 1,800 STT episodes, 630 OR and IC events.
 - Fixed identity descriptions and one Same plus three distinct Similar trials.
 - RGB Tracker PID, Oracle PID, their configurations and the custom environment.
-- Current synchronized OR/IC collection and scoring as the default; historical
-  reproduction only by explicit opt-in.
+- Synchronized OR and IC collection and scoring.
 - Complete-path/pose IC, actual-loss/visibility OR and layout-cluster bootstrap.
 - A scene-only resource archive and verified acquisition/installation instructions
   for externally provided humanoids, robot and detector.
@@ -22,20 +24,9 @@ components retain their original terms. See [licensing](LICENSING.md).
 See [installation](INSTALLATION.md), [audit](REPOSITORY_AUDIT.md),
 `configs/environment_validated.json` and `VALIDATION_REPORT.json`.
 Fresh-environment checks include actual GPU rollouts, not only CLI help.
-The v0.2.8 documentation patch restores the two inherited Habitat image
-references using one unchanged upstream image with its MIT attribution.
-`scripts/check_documentation.py` checks local link/image targets against
-published source files, and CI runs that check on Python 3.9 and 3.12.
-A deleted upstream composite-resource link was replaced with verified
-provider documentation, with its optional historical scope made explicit.
-
-## Preserved historical material
-
-Prior numerical baseline aggregates are separately labeled in
-[historical reference results](HISTORICAL_REFERENCE_RESULTS.md), unchanged under
-their original evaluator. They are not current OR/IC measurements. The selected
-0.5x video assets and their evidence remain tied to their immutable source tag
-`v0.2.4-videos.20261125`; later source changes do not rewrite archived hashes.
+Run `python scripts/check_documentation.py` to check local documentation links.
+Archived aggregate measurements and demonstrations retain their original
+evidence. Use synchronized records to calculate new measurements.
 
 ## Publication scope
 

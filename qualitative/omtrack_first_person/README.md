@@ -1,6 +1,7 @@
 # Current OmTrackVLA first-person cases
 
-Current OR/IC evaluation: `eovt-or-ic-v0.2`. Twelve selected demonstrations, two successes and two failures per task.
+These twelve demonstrations include two successes and two failures per task.
+Labels refer to the archived recordings. See the [case notes](../../docs/QUALITATIVE_VIDEOS.md).
 STT was captured again with true timestamps; OR uses the completed raw collection and IC retains its November 25 recordings.
 OR cases are Road/Indoor only with sustained complete disappearance. All task videos and Same controls are encoded at 0.5x simulation speed; presentation time is twice elapsed simulation time. Scorer timestamps remain unchanged.
 The four main IC cases have four different Same controls. The archive includes four full IC events (1 Same + 3 Similar each) and all sixteen IC recordings.

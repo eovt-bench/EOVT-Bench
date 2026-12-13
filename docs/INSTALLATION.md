@@ -56,7 +56,7 @@ The environment contains Habitat-Sim 0.3.3. The launcher uses the bundled
 modified Habitat-Lab/custom task; installing stock Habitat-Lab is insufficient.
 `configs/environment_observed.json` records the original server snapshot.
 `configs/environment_validated.json` records the independent fresh-prefix
-installation verification, including the actual package versions and scope.
+installation verification, including the installed dependencies and scope.
 
 ## 3. Run the current tasks
 
@@ -67,14 +67,13 @@ python run_baseline.py --variant rgb_tracker_pid --task ic --gpu 0 --resume
 ```
 
 Use `--split-num N --split-id I` for sharding, `--episode-id ID` for a fixed
-episode/event, and `--seed` for the recorded trial seed. All three current
-tasks are the default; historical OR/IC requires `--legacy-online-metrics`.
+episode/event, and `--seed` for the recorded trial seed.
 On the validated WSL2 Mesa/D3D12 renderer, `--egl-device -1` is required.
 Native NVIDIA/EGL normally uses the default device selection.
 
 Outputs remain under `baselines/outputs/<method>/<task>/`. Current OR/IC
 results include complete evidence, its SHA-256, the execution fingerprint
-and scorer version. Resume validates these before skipping an event.
+and scorer identifier. Resume validates these before skipping an event.
 
 ## 4. Rescore and aggregate
 

@@ -2,7 +2,7 @@
 
 [中文说明](THIRD_PARTY_RESOURCES.zh-CN.md)
 
-Resource policy version: `separate-scenes-and-external-resources-20261125`. Official pages checked
+Official pages checked
 on 2026-11-21. The repository provides benchmark code, configuration, episodes,
 fixed identity metadata and checksums. It does not redistribute the mixed
 simulation asset archive. Users obtain external files from their providers,

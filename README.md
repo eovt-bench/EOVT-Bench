@@ -5,22 +5,18 @@ A Benchmark for Evaluating Occlusion Robustness in Embodied Visual Tracking.
 [中文说明](README.zh-CN.md) · [Data fields](docs/DATA_FORMAT.md) ·
 [Protocol](evaluation/PROTOCOL.md) · [Baselines](docs/BASELINES.md)
 · [External resources](docs/THIRD_PARTY_RESOURCES.md)
+· [Offline analysis](docs/ANALYSIS.md)
 
-Version **0.2.8**. This release contains fixed
-episode/event metadata, environment configuration, two diagnostic baselines
-and a shared evaluator. The fixed author-constructed scenes are distributed
-as a separate checksum-pinned archive; humanoid, robot and detector resources
-are acquired from their providers.
-Users with the matching assets do not need to rebuild scenes or regenerate episodes.
-
-The repository publishes the benchmark interface, diagnostic baselines,
-versioned evaluator and selected OmTrackVLA qualitative demonstrations.
-Model weights and learned-model implementations are not included.
+EOVT-Bench provides fixed episodes and event annotations, a simulation
+environment, two diagnostic baselines and a shared evaluator. Install the
+[scene archive](docs/DOWNLOADS.md) and the required humanoid, robot and
+detector resources to run the benchmark. The supplied episodes use the
+published scenes directly.
 
 | Task | Data | Headline metrics |
 | --- | --- | --- |
 | STT: Single-Target Tracking | 1,800 episodes | SR / TR / CR |
-| OR: Post-Occlusion Target Reacquisition | 630 events from 558 source episodes | RSR / VOR / CRR / MRS |
+| OR: Post-Occlusion Target Reacquisition | 630 events from 558 source episodes | RSR / VOR / CRR / MRT |
 | IC: Post-Occlusion Identity Consistency | 630 events, each 1 Same + 3 distinct Similar | Same eligibility / effective following ratio |
 
 The 60 layouts comprise 20 each of Road (`road`), Indoor and Industrial.
@@ -42,8 +38,8 @@ docs/                 Fields, permissions, protocol and release status
 
 Code and compact metadata live in Git. Simulation assets must be obtained
 separately. Only author-constructed scenes are hosted as a resource Release.
-Historical baseline aggregate values are archived; raw baseline results are not distributed.
-The three learned model implementations and their weights are not included.
+Raw baseline results are excluded from the repository.
+Learned model implementations and their weights are not included.
 
 ## Download
 
@@ -66,12 +62,11 @@ files match the pinned inventory. Install with
 `python scripts/install_humanoids.py --archive /path/to/humanoids.zip`. Generic assets cannot replace the fixed experiment files.
 Run `python scripts/check_resources.py` and
 `python evaluation/validate_package.py` after installing matching files.
-The former mixed asset download has been withdrawn. Existing lawfully held
-local archives retain an offline installation path. See [downloads](docs/DOWNLOADS.md).
+See [downloads](docs/DOWNLOADS.md) for offline installation.
 
 ## Environment and running
 
-Simulation uses Linux/WSL2 with NVIDIA/EGL. Observed versions include Python
+Simulation uses Linux/WSL2 with NVIDIA/EGL. The tested setup uses Python
 3.9.19, Habitat-Sim 0.3.3 and PyTorch 2.4.0+cu118. The launcher imports the
 bundled modified Habitat-Lab/custom task; stock Habitat-Lab is insufficient.
 
@@ -85,8 +80,7 @@ python run_baseline.py --variant oracle_pid --task stt --gpu 0 --max-episodes 1
 python run_baseline.py --variant rgb_tracker_pid --task stt --gpu 0 --resume
 ```
 
-All three tasks use the current protocol by default. OR/IC execution writes
-synchronized evidence and scores it with the public v0.2 evaluator:
+OR and IC collect synchronized evidence and score it with the shared evaluator.
 
 ```bash
 python run_baseline.py --variant rgb_tracker_pid --task or --gpu 0 --resume
@@ -110,6 +104,9 @@ aggregation uses the Python standard library.
 
 ## Evaluate
 
+For **STT subsets**, **native-time OR**, **common Same comparisons** and
+**target route checks**, see the [offline analysis guide](docs/ANALYSIS.md).
+
 ```bash
 python evaluation/score_or_ic.py or frames.jsonl --output scored_or/event.json
 python evaluation/score_or_ic.py ic ic_event.json --output scored_ic/event.json
@@ -118,20 +115,15 @@ python evaluation/aggregate_results.py scored_ic --task ic --bootstrap 2000
 python evaluation/aggregate_results.py baselines/outputs/rgb_tracker_pid/stt --task stt --bootstrap 2000
 ```
 
-Current OR/IC outputs include an evidence path, evidence checksum, execution
-fingerprint and evaluator version. Resume checks all four. Evidence attempts
-are preserved separately and excluded from population aggregation. Use
-`--episode-id EVENT_ID` to reproduce fixed cases; it can be repeated.
-Historical scoring requires explicit `--legacy-online-metrics` and writes
-`or_legacy` / `ic_legacy`; aggregation requires `--allow-legacy`.
-Historical summaries alone cannot be converted to v0.2 without full evidence.
+OR and IC results include an evidence path, SHA-256, execution fingerprint
+and scorer identifier. Resume checks all four. Each attempt has a separate
+evidence directory. Use `--episode-id EVENT_ID` to select a fixed case.
+Repeat the option to select several cases.
 
-Intervals use layout-cluster bootstrap. The current OR scorer uses actual
-runtime loss events as its denominator. The current IC scorer compares the
-complete Similar trajectory and pose against Same and does not use OTPR for
-the binary decision. Legacy SameSR/SwapSR/BIA and OTPR fields remain only for
-compatibility and audit. See [exact semantics](evaluation/PROTOCOL.md) and the
-versioned thresholds in `configs/evaluation/or_visibility_v0.2.json`.
+Intervals use layout-cluster bootstrap. OR uses confirmed runtime losses
+as the denominator for RSR and VOR. MRT measures elapsed simulation seconds
+from loss onset to confirmed recovery. IC qualifies Same and checks complete
+Similar trajectories and poses. See the [evaluation protocol](evaluation/PROTOCOL.md).
 Supply `layout` or `layout_id` for custom event IDs; bootstrap rejects missing
 layout evidence rather than treating arbitrary events as independent layouts.
 
@@ -144,7 +136,7 @@ layout evidence rather than treating arbitrary events as independent layouts.
 
 Oracle PID is diagnostic, not a guaranteed upper bound.
 
-## Version, citation and licensing
+## Citation and licensing
 
 Read [release status](docs/RELEASE_STATUS.md), `VALIDATION_REPORT.json`,
 `LICENSE`, and `THIRD_PARTY_NOTICES.md` for what is actually verified.
@@ -157,17 +149,11 @@ Both permit commercial use. See [license scope and attribution](docs/LICENSING.m
 Third-party code, humanoids, robot assets and detector weights retain their
 original terms; these licenses do not replace resource-specific permissions.
 
-## Historical reference results
-
-Prior aggregate values retain their original scoring version on the
-[historical reference page](docs/HISTORICAL_REFERENCE_RESULTS.md).
-Current OR/IC population results have not been rerun; a smoke test is not a new benchmark score.
-
 ## Qualitative examples
 
-Twelve current OmTrackVLA robot-camera demonstrations (OR/IC scored under v0.2) (STT/OR/IC: two successes and two failures each) are available with result JSONs and step trajectories. See the [case index and metric caveats](qualitative/omtrack_first_person/README.md).
-
+See the [case index](qualitative/omtrack_first_person/README.md) for
+selected OmTrackVLA first-person demonstrations. The labels describe the
+archived recordings. Use the supplied evidence to rescore them.
 
 Publication scope and attribution: [PUBLICATION](docs/PUBLICATION.md).
-The [repository audit](docs/REPOSITORY_AUDIT.md) lists corrected inconsistencies
-and the remaining execution and release limitations.
+The [repository audit](docs/REPOSITORY_AUDIT.md) records verification scope and limitations.

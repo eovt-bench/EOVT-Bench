@@ -88,7 +88,8 @@ class CurrentTests(unittest.TestCase):
                 env_episode_over=i==49))
         scored=score_or(rows)
         self.assertTrue(scored["recovered"])
-        self.assertGreaterEqual(scored["recovery_after_opportunity_s"],0.4)
+        self.assertAlmostEqual(scored["recovery_after_opportunity_s"], 0.2)
+        self.assertAlmostEqual(scored["recovery_time_s"] - rows[10]["simulation_time_s"], 0.4)
         for r in rows:
             r["target_pixels"]=6000
             r["target_visibility_ratio"]=1.
@@ -99,7 +100,7 @@ class CurrentTests(unittest.TestCase):
     def test_or_projection_is_required_not_fabricated(self):
         with self.assertRaises(ValueError):
             score_or([dict(step=0,simulation_time_s=0.,target_pixels=5000,
-                image_height=384,image_width=384,target_distance_m=1.5)])
+                image_height=384,image_width=384,target_distance_m=1.5,collision=False)])
 
     def test_or_administrative_stop_is_not_a_failure(self):
         rows=[dict(step=i,simulation_time_s=i*0.05,target_pixels=6000 if i<5 else 0,

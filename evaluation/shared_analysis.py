@@ -184,19 +184,36 @@ def summarize_stt(records: list[dict[str, Any]], reps: int, seed: int) -> dict[s
 
 
 def summarize_or(records: list[dict[str, Any]], reps: int, seed: int) -> dict[str, Any]:
-    current = [r for r in records if r["data"].get("protocol_version") == "eovt-or-visibility-v0.2"]
+    from or_current import VERSION as or_protocol
+    current = [r for r in records if r["data"].get("protocol_version") == or_protocol]
     if current:
         if len(current) != len(records):
             raise ValueError("Do not aggregate mixed OR evaluator versions")
         from or_current import aggregate_events
         result = aggregate_events([r["data"] for r in current])
-        for key in ("rsr", "vor", "crr", "mrs"):
+        for key in ("rsr", "vor", "crr", "mrs", "mrt_s"):
             def statistic(rows, field=key):
                 value = aggregate_events([r["data"] for r in rows])[field]
-                return value if field == "mrs" else pct(value)
+                return value if field in {"mrs", "mrt_s"} else pct(value)
             result[key] = statistic(current)
             result[key+"_ci95_low"], result[key+"_ci95_high"] = (
                 bootstrap_scalar(current, statistic, reps, seed) if reps > 0 else (None,None))
+        result["projection_sources"] = sorted({
+            r["data"].get("projection_source", "unspecified") for r in current
+        })
+        outcomes = []
+        for record in current:
+            data = record["data"]
+            if "native_success" in data:
+                outcomes.append(data["native_success"])
+            else:
+                outcomes.append((data.get("episode_metrics") or {}).get("success"))
+        if any(v is not None and v not in (0, 1) for v in outcomes):
+            raise ValueError("native success must be binary or null")
+        successes, unknown, total = outcomes.count(1), outcomes.count(None), len(outcomes)
+        result.update(native_successes=successes, native_unknown=unknown, native_denominator=total,
+                      native_sr_pct=None if unknown else 100 * successes / total,
+                      native_sr_bounds_pct=[100 * successes / total, 100 * (successes + unknown) / total])
         result["rate_units"] = "percent; rsr_bounds remain fractions"
         return result
     valid = [r for r in records if as_float(r["data"].get("success")) is not None]

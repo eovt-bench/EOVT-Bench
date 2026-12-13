@@ -4,17 +4,17 @@ import argparse
 import json
 from pathlib import Path
 
-from reporting import summarize_directory
+from reporting import STT_SUBSETS, summarize_directory
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("results", type=Path)
     parser.add_argument("--task", required=True, choices=("stt", "or", "ic"))
+    parser.add_argument("--stt-subset", choices=sorted(STT_SUBSETS),
+                        help="Select complete episodes using published STT reference annotations")
     parser.add_argument("--bootstrap", type=int, default=2000)
     parser.add_argument("--seed", type=int, default=20261121)
-    parser.add_argument("--allow-legacy", action="store_true",
-                        help="Explicitly analyze historical OR/IC results; never relabel them v0.2")
     parser.add_argument("--output", type=Path, help="Optional summary JSON outside the input results")
     args = parser.parse_args()
     if args.bootstrap < 0:
@@ -24,7 +24,8 @@ def main():
         parser.error("--output must be outside the input result directory")
     try:
         report = summarize_directory(
-            results, args.task, args.bootstrap, args.seed, allow_legacy=args.allow_legacy,
+            results, args.task, args.bootstrap, args.seed,
+            stt_subset=args.stt_subset,
         )
     except (ValueError, FileNotFoundError) as error:
         parser.error(str(error))
